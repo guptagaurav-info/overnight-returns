@@ -1,0 +1,33 @@
+source: https://huggingface.co/datasets/defeatbeta/yahoo-finance-data (US stock_prices with open and close, stock_dividend_events, stock_profile, daily_treasury_yield; ODC-BY)
+sources:
+  stock_prices.parquet: {url: "https://huggingface.co/datasets/defeatbeta/yahoo-finance-data/resolve/main/data/US/stock_prices.parquet", licence: "ODC-BY", sha256: "4c522ec0dee02cb6554b5c3e4929d512327715c8f89670f9b1898b2403912f98"}
+  stock_profile.parquet: {url: "https://huggingface.co/datasets/defeatbeta/yahoo-finance-data/resolve/main/data/US/stock_profile.parquet", licence: "ODC-BY", sha256: "b57443c42ffcc48e9b7ef5b6c05df09e4acc433d14ec25306a8af9ac4e65de8f"}
+  stock_dividend_events.parquet: {url: "https://huggingface.co/datasets/defeatbeta/yahoo-finance-data/resolve/main/data/US/stock_dividend_events.parquet", licence: "ODC-BY", sha256: "9eb8265ac9d21997a8d9a31f7ee8e5099c42ca2508fe36a07929595b378d4b54"}
+  daily_treasury_yield.parquet: {url: "https://huggingface.co/datasets/defeatbeta/yahoo-finance-data/resolve/main/data/US/daily_treasury_yield.parquet", licence: "ODC-BY (underlying data: US Treasury, public domain)", sha256: "d01fa8d1b818ad3ba61fe459dcbf317af981b926f513054ba0104328fdce31e0"}
+# Pre-registered design, fixed before any result was seen (27 Nov 2026)
+# Overnight return = (open_t + dividend_t) / close_{t-1} - 1 (dividends go ex at the open); intraday = close_t / open_t - 1.
+# Data check before results: opens equal the previous close on 1-4% of SPY days in most years and on 15-21% of single-stock days
+# before 1999, so the sample starts in 2000.
+start: "2000-01-03"
+end: "2026-10-30"
+etfs: ["SPY", "QQQ", "IWM"]
+cost_bps_per_side: [0.5, 1.0, 2.0]   # each strategy trades twice a day; 1 bp is the headline
+nw_lags_daily: 10
+# Cross-section (monthly)
+universe_top: 500
+min_price: 5.0
+max_zero_days: 0.1
+min_obs: 200
+lookback_days: 252
+formation_months: 12        # rank on the trailing 12-month sum of daily overnight log returns, months t-12..t-1
+n_groups: 5
+cs_cost_bps_per_side: 10   # monthly rebalance cost on names that change; H4 is judged net of it
+nw_lags_monthly: 3
+bad_print: {up: 1.0, down: -0.9}   # daily overnight or intraday moves beyond these are treated as bad prints
+periods: {"2000-2009": ["2000-01-01", "2009-12-31"], "2010-2019": ["2010-01-01", "2019-12-31"], "2020-2026": ["2020-01-01", "2026-10-31"]}
+notional_usd: 100000000
+# Hypotheses (pre-registered)
+# H1: SPY's mean overnight return exceeds its mean intraday return (Newey-West t > 2 on the daily difference)
+# H2: holding SPY only overnight has a higher Sharpe ratio than buy-and-hold after 1 bp a side
+# H3: stocks with the highest trailing 12-month overnight returns keep earning higher overnight returns next month (Q5 - Q1, NW t > 2)
+# H4: H3 survives in close-to-close returns, i.e. it is tradable for a holder (Q5 - Q1 total return, NW t > 2)

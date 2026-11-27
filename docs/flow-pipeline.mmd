@@ -1,0 +1,9 @@
+flowchart LR
+  A["US daily open, close and dividends, 2000-2026 (sha256 pinned)"] --> B["Overnight = prior close to open; intraday = open to close"]
+  B --> C["SPY, QQQ, IWM: split of the return, t-tests, eras"]
+  C --> D["Overnight-only and intraday-only after 0.5-2 bp a side"]
+  B --> E["500 most traded stocks each month-end"]
+  E --> F["Rank on trailing 12-month overnight return"]
+  F --> G["Next month: overnight, intraday and close-to-close Q5 - Q1"]
+  D --> H["Execution and product decision"]
+  G --> H
